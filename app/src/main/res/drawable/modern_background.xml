@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#FFFFFF"
+                android:endColor="#F8FAFC"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Top accent circle -->
+    <item android:top="-300dp" android:right="-200dp">
+        <shape android:shape="oval">
+            <solid android:color="#10059669" />
+            <size android:width="400dp" android:height="400dp" />
+        </shape>
+    </item>
+
+    <!-- Bottom accent circle -->
+    <item android:bottom="-300dp" android:left="-200dp">
+        <shape android:shape="oval">
+            <solid android:color="#106B7280" />
+            <size android:width="400dp" android:height="400dp" />
+        </shape>
+    </item>
+
+    <!-- Additional subtle accent -->
+    <item android:top="200dp" android:left="-100dp">
+        <shape android:shape="oval">
+            <solid android:color="#08E5E7EB" />
+            <size android:width="200dp" android:height="200dp" />
+        </shape>
+    </item>
+</layer-list>

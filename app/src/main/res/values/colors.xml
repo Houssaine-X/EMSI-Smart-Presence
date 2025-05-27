@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="secondary_text_color">#757575</color>
+
+    <!-- Theme colors -->
+    <color name="accent_color_light">#10b981</color>
+
+    <!-- Text colors -->
+
+    <!-- Background colors -->
+    <color name="input_background">#F3F4F6</color>
+
+    <!-- Icon colors -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="green_primary">#059669</color>
+    <!-- Your existing colors -->
+
+    <!-- Dialog specific colors -->
+    <color name="dialog_title">#1F2937</color>
+    <color name="dialog_message">#374151</color>
+    <color name="dialog_background">#FFFFFF</color>
+    <color name="delete_button">#EF4444</color>
+    <color name="cancel_button">#6B7280</color>
+    <!-- Dialog colors -->
+
+    <color name="delete_icon_background">#FEF2F2</color>
+    <color name="cancel_button_stroke">#D1D5DB</color>
+    <color name="document_highlight_background">#F0FDF4</color>
+    <color name="warning_color">#F59E0B</color>
+    <!-- Rename dialog colors -->
+    <color name="edit_icon_background">#F0FDF4</color>
+    <color name="current_name_background">#F9FAFB</color>
+    <!-- Menu item colors -->
+    <color name="menu_download_color">#059669</color>
+    <color name="menu_share_color">#3B82F6</color>
+    <color name="menu_rename_color">#F59E0B</color>
+    <color name="menu_delete_color">#EF4444</color>
+    <color name="colorPrimary">#6200EE</color> <!-- or any color -->
+</resources>

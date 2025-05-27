@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <!-- Document Icon with Background -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center_vertical"
+        app:cardBackgroundColor="#F0FDF4"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp">
+
+        <ImageView
+            android:id="@+id/iv_document_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_document"
+            tools:src="@drawable/ic_document" />
+    </androidx.cardview.widget.CardView>
+
+    <!-- Content Container -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Top Row: Name and Badge -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_document_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/tenorite"
+                android:maxLines="1"
+                android:text="Document Name"
+                android:textColor="#1F2937"
+                android:textSize="15sp"
+                tools:text="Plan de cours - Mathématiques" />
+
+            <!-- Recent Badge -->
+            <TextView
+                android:id="@+id/tv_recent_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/recent_badge_background"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1dp"
+                android:text="Nouveau"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <!-- Document Type -->
+        <TextView
+            android:id="@+id/tv_document_type"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/type_badge_background"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1dp"
+            android:text="Document Type"
+            android:textColor="#059669"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="État d'enseignement" />
+
+        <!-- Document Info Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Upload Date -->
+            <ImageView
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:src="@drawable/ic_calendar" />
+
+            <TextView
+                android:id="@+id/tv_upload_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:text="Upload Date"
+                android:textColor="#9CA3AF"
+                android:textSize="11sp"
+                tools:text="15/12/2024" />
+
+            <!-- Separator -->
+            <View
+                android:layout_width="3dp"
+                android:layout_height="3dp"
+                android:layout_marginHorizontal="6dp"
+                android:background="@drawable/dot_separator" />
+
+            <!-- File Size -->
+            <ImageView
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:src="@drawable/ic_storage" />
+
+            <TextView
+                android:id="@+id/tv_file_size"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:text="File Size"
+                android:textColor="#9CA3AF"
+                android:textSize="11sp"
+                tools:text="2.5 MB" />
+
+            <!-- Download Count (if > 0) -->
+            <View
+                android:id="@+id/separator_downloads"
+                android:layout_width="3dp"
+                android:layout_height="3dp"
+                android:layout_marginHorizontal="6dp"
+                android:background="@drawable/dot_separator"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/iv_download_icon"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:src="@drawable/ic_download"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_download_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:text="0"
+                android:textColor="#9CA3AF"
+                android:textSize="11sp"
+                android:visibility="gone"
+                tools:text="5 téléchargements" />
+
+        </LinearLayout>
+
+        <!-- Description (if available) -->
+        <TextView
+            android:id="@+id/tv_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Description du document..."
+            android:textColor="#6B7280"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Ce document contient le plan de cours détaillé"
+            tools:visibility="visible" />
+
+        <!-- Progress Bar (for upload/download progress) -->
+        <ProgressBar
+            android:id="@+id/progress_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#059669"
+            android:visibility="gone"
+            tools:progress="45"
+            tools:visibility="visible" />
+
+        <!-- Status Text (uploading, downloading, etc.) -->
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Téléchargement en cours..."
+            android:textColor="#059669"
+            android:textSize="10sp"
+            android:textStyle="italic"
+            android:visibility="gone"
+            tools:text="Téléchargement en cours... 45%"
+            tools:visibility="visible" />
+        <!-- In your list item layout -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- More Options Button -->
+    <ImageView
+        android:id="@+id/iv_more_options"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="4dp"
+        android:src="@drawable/ic_more_vert" />
+
+</LinearLayout>

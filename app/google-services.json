@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "652492387755",
+    "project_id": "emsi-smart-presence-1a705",
+    "storage_bucket": "emsi-smart-presence-1a705.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:652492387755:android:a49591c89c3feaa5ae0eee",
+        "android_client_info": {
+          "package_name": "com.example.emsismartpresence"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzxU201nid-PUPRHYDqoWyionWp9Lp84k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
