@@ -189,7 +189,30 @@ public class DocumentListFragment extends Fragment implements DocumentAdapter.On
     }
 
     private void openDocument(Document document) {
-        // TODO: Implement document opening logic (e.g., intent to view PDF)
+        // Check if the document has a local file path and if the file exists
+        if (document.getFilePath() != null && new File(document.getFilePath()).exists()) {
+            File file = new File(document.getFilePath());
+            Uri fileUri = FileProvider.getUriForFile(requireContext(),
+                    requireContext().getPackageName() + ".fileprovider",
+                    file);
+
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(fileUri, document.getFileType()); // Set data (URI) and MIME type
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); // Grant read permissions to the opening app
+
+            try {
+                startActivity(intent);
+            } catch (Exception e) {
+                // Handle cases where no app can open the file type
+                Toast.makeText(getContext(), "No application available to open this file type.", Toast.LENGTH_LONG).show();
+                Log.e("DocumentListFragment", "Error opening document", e);
+            }
+        } else {
+            // If the file is not downloaded, prompt the user to download it first
+            Toast.makeText(getContext(), "Document not downloaded. Please download it first.", Toast.LENGTH_SHORT).show();
+            // Optionally, you could automatically trigger a download here
+            // downloadDocument(document);
+        }
     }
 
     private void showQuickActions(Document document) {
