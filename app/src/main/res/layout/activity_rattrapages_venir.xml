@@ -23,7 +23,6 @@
             android:layout_marginBottom="16dp">
 
             <ImageButton
-                android:id="@+id/btn_back"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/back_button_background"
@@ -41,7 +40,6 @@
                 android:textStyle="bold" />
 
             <ImageButton
-                android:id="@+id/btn_calendar"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/icon_button_background"
@@ -60,7 +58,6 @@
             android:padding="4dp">
 
             <TextView
-                android:id="@+id/tab_by_date"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
@@ -73,7 +70,6 @@
                 android:layout_marginEnd="2dp" />
 
             <TextView
-                android:id="@+id/tab_by_group"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
@@ -97,7 +93,6 @@
         android:gravity="center_vertical">
 
         <EditText
-            android:id="@+id/et_search"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
@@ -112,7 +107,6 @@
             android:layout_marginEnd="12dp" />
 
         <Spinner
-            android:id="@+id/spinner_filter"
             android:layout_width="120dp"
             android:layout_height="48dp"
             android:background="@drawable/spinner_background"
@@ -129,7 +123,6 @@
 
         <!-- Makeup Sessions List -->
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_makeup_sessions"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:padding="16dp"
@@ -138,7 +131,6 @@
 
         <!-- Empty State -->
         <LinearLayout
-            android:id="@+id/layout_empty_state"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
@@ -174,7 +166,6 @@
 
         <!-- Floating Action Button -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fab_add_makeup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"

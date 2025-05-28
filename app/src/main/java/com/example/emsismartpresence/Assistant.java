@@ -20,6 +20,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Assistant extends AppCompatActivity {
 
@@ -71,7 +72,7 @@ public class Assistant extends AppCompatActivity {
         });
 
         sendButton.setOnClickListener(v -> {
-            String userInput = inputEditText.getText().toString().trim();
+            String userInput = Objects.requireNonNull(inputEditText.getText()).toString().trim();
             if (!userInput.isEmpty()) {
                 addMessage(userInput, true);
                 inputEditText.setText("");

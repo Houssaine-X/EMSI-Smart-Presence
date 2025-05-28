@@ -1,5 +1,7 @@
 package com.example.emsismartpresence;
 
+import android.annotation.SuppressLint;
+
 import androidx.annotation.NonNull;
 
 import com.google.firebase.Timestamp;
@@ -153,6 +155,7 @@ public class Document implements Serializable {
     }
 
     // Utility methods
+    @SuppressLint("DefaultLocale")
     public String getFormattedFileSize() {
         if (fileSize < 1024) {
             return fileSize + " B";

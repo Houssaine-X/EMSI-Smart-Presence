@@ -97,7 +97,6 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu">
 
             <AutoCompleteTextView
-                android:id="@+id/spinner_sites"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Sélectionner un site..."
@@ -176,7 +175,6 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_present_count"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Présents: 0/25"
@@ -195,7 +193,6 @@
                 android:gravity="center">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_mark_all_present"
                     android:layout_width="0dp"
                     android:layout_height="36dp"
                     android:layout_weight="1"
@@ -209,7 +206,6 @@
                     app:iconSize="16dp" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_mark_all_absent"
                     android:layout_width="0dp"
                     android:layout_height="36dp"
                     android:layout_weight="1"
@@ -226,7 +222,6 @@
 
             <!-- Students RecyclerView -->
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_students"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
@@ -278,7 +273,6 @@
                 app:hintTextColor="#6B7280">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_remarks"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Ajouter des remarques sur cette séance..."
@@ -304,7 +298,6 @@
         android:padding="16dp">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_save_attendance"
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"

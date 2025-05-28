@@ -9,10 +9,16 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.util.Log;
 import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
@@ -27,7 +33,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-public class Maps extends FragmentActivity implements OnMapReadyCallback {
+public class Maps extends FragmentActivity implements OnMapReadyCallback, LocationListener {
 
     private GoogleMap mMap;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1;
@@ -36,6 +42,8 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
     private LocationListener locationListener;
     private FloatingActionButton directionsButton;
     private Marker selectedMarker = null;
+    private AlertDialog locationServicesDialog; // Keep reference to dismiss it
+    private boolean isLocationTrackingInitialized = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,81 +68,188 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
         assert mapFragment != null;
         mapFragment.getMapAsync(this);
 
-        // Check for location permission
-        checkLocationPermission();
+        // Check for location permission and services
+        checkLocationPermissionAndServices();
     }
 
-    private void checkLocationPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
-            // Permission is not granted, request it
+    private void checkLocationPermissionAndServices() {
+        // Check for both FINE and COARSE location permissions (Android 12+ compatibility)
+        boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        if (!hasFineLocation && !hasCoarseLocation) {
+            // No location permissions granted, request them
             ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION},
+                    new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    },
                     LOCATION_PERMISSION_REQUEST_CODE);
         } else {
-            // Permission already granted, initialize location tracking
-            initializeLocationTracking();
+            // At least one permission granted, now check if location services are enabled
+            checkLocationServices();
         }
     }
 
-    private void initializeLocationTracking() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED) {
+    private void checkLocationServices() {
+        LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
+        boolean gpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        boolean networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+
+        Log.d("Maps", "GPS enabled: " + gpsEnabled + ", Network enabled: " + networkEnabled);
+
+        if (!gpsEnabled && !networkEnabled) {
+            // No location services enabled - prompt user (only if dialog not already showing)
+            if (locationServicesDialog == null || !locationServicesDialog.isShowing()) {
+                showLocationServicesDialog();
+            }
+        } else {
+            // At least one location service is enabled
+            // Dismiss any existing dialog
+            if (locationServicesDialog != null && locationServicesDialog.isShowing()) {
+                locationServicesDialog.dismiss();
+            }
+
+            Toast.makeText(this, "Location services available", Toast.LENGTH_SHORT).show();
+
+            // Only initialize if not already done
+            if (!isLocationTrackingInitialized) {
+                initializeLocationTracking();
+            }
+        }
+    }
+
+    private void showLocationServicesDialog() {
+        // Create custom dialog with themed layout
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomDialogTheme);
+
+        // Inflate custom layout
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_location_services, null);
+        builder.setView(dialogView);
+
+        // Get references to views
+        TextView titleText = dialogView.findViewById(R.id.dialog_title);
+        TextView messageText = dialogView.findViewById(R.id.dialog_message);
+        Button positiveButton = dialogView.findViewById(R.id.btn_positive);
+        Button negativeButton = dialogView.findViewById(R.id.btn_negative);
+        ImageView iconView = dialogView.findViewById(R.id.dialog_icon);
+
+        // Set content
+        titleText.setText("Location Services Required");
+        messageText.setText("This app needs location services for directions. Would you like to enable location services?");
+
+        // Create dialog
+        locationServicesDialog = builder.create();
+
+        // Set button actions
+        positiveButton.setOnClickListener(v -> {
+            Intent intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            startActivity(intent);
+            locationServicesDialog.dismiss();
+        });
+
+        negativeButton.setOnClickListener(v -> {
+            Toast.makeText(Maps.this, "You can still use the app, but directions may not work optimally",
+                    Toast.LENGTH_LONG).show();
+            locationServicesDialog.dismiss();
+        });
+
+        // Make dialog non-cancelable
+        locationServicesDialog.setCancelable(false);
+
+        // Show dialog
+        locationServicesDialog.show();
+    }
+
+    private void initializeLocationTracking() {
+        Log.d("Maps", "initializeLocationTracking() called");
+
+        boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        if (hasFineLocation || hasCoarseLocation) {
             locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
+            // Create location listener (don't assign to this.locationListener since we implement LocationListener)
             locationListener = new LocationListener() {
                 @Override
                 public void onLocationChanged(@NonNull Location location) {
-                    // Store user's current location for directions
+                    Log.d("Maps", "Inner LocationListener - Location changed: " + location.getLatitude() + ", " + location.getLongitude());
                     userCurrentLocation = new LatLng(location.getLatitude(), location.getLongitude());
+                    Toast.makeText(Maps.this, "Location updated!", Toast.LENGTH_SHORT).show();
                 }
 
                 @Override
                 public void onStatusChanged(String provider, int status, Bundle extras) {
+                    Log.d("Maps", "Location provider status changed: " + provider + " status: " + status);
                 }
 
                 @Override
                 public void onProviderEnabled(@NonNull String provider) {
+                    Log.d("Maps", "Location provider enabled: " + provider);
+                    Toast.makeText(Maps.this, "Location services enabled", Toast.LENGTH_SHORT).show();
                 }
 
                 @Override
                 public void onProviderDisabled(@NonNull String provider) {
-                    Toast.makeText(Maps.this, "Please enable location services for directions",
+                    Log.d("Maps", "Location provider disabled: " + provider);
+                    Toast.makeText(Maps.this, "Location provider disabled: " + provider,
                             Toast.LENGTH_SHORT).show();
+                    // Recheck location services when a provider is disabled
+                    checkLocationServices();
                 }
             };
 
+            // Check what providers are available
+            boolean gpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+            boolean networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+
+            Log.d("Maps", "GPS enabled: " + gpsEnabled + ", Network enabled: " + networkEnabled);
+
             // Request location updates
             try {
-                locationManager.requestLocationUpdates(
-                        LocationManager.GPS_PROVIDER,
-                        5000,   // 5 seconds between updates
-                        10,     // 10 meters minimum movement
-                        locationListener);
+                if (gpsEnabled) {
+                    Log.d("Maps", "Requesting GPS updates");
+                    locationManager.requestLocationUpdates(
+                            LocationManager.GPS_PROVIDER, 5000, 10, locationListener);
+                }
 
-                // Also request network provider for faster initial position
-                locationManager.requestLocationUpdates(
-                        LocationManager.NETWORK_PROVIDER,
-                        5000,
-                        10,
-                        locationListener);
+                if (networkEnabled) {
+                    Log.d("Maps", "Requesting Network updates");
+                    locationManager.requestLocationUpdates(
+                            LocationManager.NETWORK_PROVIDER, 5000, 10, locationListener);
+                }
 
                 // Try to get last known location immediately
-                Location lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                Location lastKnownLocation = null;
+                if (gpsEnabled) {
+                    lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                    Log.d("Maps", "Last GPS location: " + (lastKnownLocation != null ? "Found" : "Null"));
+                }
+
+                if (lastKnownLocation == null && networkEnabled) {
+                    lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                    Log.d("Maps", "Last Network location: " + (lastKnownLocation != null ? "Found" : "Null"));
+                }
+
                 if (lastKnownLocation != null) {
                     userCurrentLocation = new LatLng(lastKnownLocation.getLatitude(),
                             lastKnownLocation.getLongitude());
-                } else {
-                    lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-                    if (lastKnownLocation != null) {
-                        userCurrentLocation = new LatLng(lastKnownLocation.getLatitude(),
-                                lastKnownLocation.getLongitude());
-                    }
+                    Toast.makeText(this, "Using last known location", Toast.LENGTH_SHORT).show();
                 }
+
+                isLocationTrackingInitialized = true;
+
             } catch (SecurityException e) {
+                Log.e("Maps", "SecurityException: " + e.getMessage());
                 Toast.makeText(Maps.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
+                Log.e("Maps", "Exception: " + e.getMessage());
                 Toast.makeText(Maps.this, "Error getting location: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         }
@@ -143,32 +258,139 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        Log.d("Maps", "Permission result received");
+
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                // Permission granted, initialize location tracking
-                initializeLocationTracking();
+            boolean hasAnyLocationPermission = false;
+
+            // Check if any location permission was granted
+            for (int i = 0; i < permissions.length; i++) {
+                Log.d("Maps", "Permission: " + permissions[i] + " Result: " +
+                        (grantResults[i] == PackageManager.PERMISSION_GRANTED ? "GRANTED" : "DENIED"));
+
+                if ((permissions[i].equals(Manifest.permission.ACCESS_FINE_LOCATION) ||
+                        permissions[i].equals(Manifest.permission.ACCESS_COARSE_LOCATION)) &&
+                        grantResults[i] == PackageManager.PERMISSION_GRANTED) {
+                    hasAnyLocationPermission = true;
+                }
+            }
+
+            if (hasAnyLocationPermission) {
+                Log.d("Maps", "Location permission granted - checking services");
+                Toast.makeText(this, "Permission granted! Checking location services...", Toast.LENGTH_SHORT).show();
+
+                checkLocationServices();
+
                 // If map is already ready, enable my location
                 if (mMap != null) {
                     enableMyLocation();
                 }
             } else {
-                Toast.makeText(this, "Location permission denied. Directions may not work correctly.",
+                Log.d("Maps", "Location permission denied");
+                Toast.makeText(this, "Location permission denied. You can still use the app, but directions may not work optimally.",
                         Toast.LENGTH_LONG).show();
             }
         }
     }
 
-    private void enableMyLocation() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED) {
-            if (mMap != null) {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d("Maps", "onResume() called");
+
+        // Always check location services when resuming (user might have changed settings)
+        LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        boolean gpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        boolean networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+
+        Log.d("Maps", "onResume - GPS: " + gpsEnabled + ", Network: " + networkEnabled);
+
+        // If location services are now available and we have permission
+        boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        if ((hasFineLocation || hasCoarseLocation)) {
+            if ((gpsEnabled || networkEnabled)) {
+                // Dismiss dialog if it's showing
+                if (locationServicesDialog != null && locationServicesDialog.isShowing()) {
+                    locationServicesDialog.dismiss();
+                    Toast.makeText(this, "Location services detected!", Toast.LENGTH_SHORT).show();
+                }
+
+                // Initialize or restart location tracking
+                if (!isLocationTrackingInitialized) {
+                    initializeLocationTracking();
+                } else {
+                    // Restart location updates
+                    restartLocationUpdates();
+                }
+            } else {
+                // No location services - show dialog if not already showing
+                if (locationServicesDialog == null || !locationServicesDialog.isShowing()) {
+                    checkLocationServices();
+                }
+            }
+        }
+    }
+
+    private void restartLocationUpdates() {
+        if (locationManager != null && locationListener != null) {
+            boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+            if (hasFineLocation || hasCoarseLocation) {
                 try {
-                    mMap.setMyLocationEnabled(true);
+                    // Remove old updates first
+                    locationManager.removeUpdates(locationListener);
+
+                    // Add new updates
+                    if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                        locationManager.requestLocationUpdates(
+                                LocationManager.GPS_PROVIDER, 5000, 10, locationListener);
+                    }
+                    if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                        locationManager.requestLocationUpdates(
+                                LocationManager.NETWORK_PROVIDER, 5000, 10, locationListener);
+                    }
                 } catch (SecurityException e) {
-                    Toast.makeText(this, "Error enabling my location: " + e.getMessage(),
+                    Toast.makeText(this, "Error restarting location updates: " + e.getMessage(),
                             Toast.LENGTH_SHORT).show();
                 }
             }
+        }
+    }
+
+    private void enableMyLocation() {
+        Log.d("Maps", "enableMyLocation() called");
+
+        boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        Log.d("Maps", "Fine location: " + hasFineLocation + ", Coarse location: " + hasCoarseLocation);
+
+        if (hasFineLocation || hasCoarseLocation) {
+            if (mMap != null) {
+                try {
+                    Log.d("Maps", "Setting myLocationEnabled = true");
+                    mMap.setMyLocationEnabled(true);
+                    Toast.makeText(this, "My Location enabled on map", Toast.LENGTH_SHORT).show();
+                } catch (SecurityException e) {
+                    Log.e("Maps", "SecurityException: " + e.getMessage());
+                    Toast.makeText(this, "Error enabling my location: " + e.getMessage(),
+                            Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                Log.d("Maps", "Map is null - cannot enable location");
+            }
+        } else {
+            Log.d("Maps", "No location permissions available");
         }
     }
 
@@ -197,41 +419,32 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
 
         // Set a marker click listener for zooming and showing directions button
         mMap.setOnMarkerClickListener(marker -> {
-            // Store the selected marker
             selectedMarker = marker;
-
-            // Show the directions button
             directionsButton.setVisibility(View.VISIBLE);
-
-            // Zoom in to the marker
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
                     marker.getPosition(), 18), 300, null);
-
-            // Show marker info
             marker.showInfoWindow();
-
             return true;
         });
 
         // Set map click listener to hide the directions button and zoom out
         mMap.setOnMapClickListener(latLng -> {
-            // Hide the directions button
             directionsButton.setVisibility(View.GONE);
-
-            // Clear selected marker
             selectedMarker = null;
-
-            // Zoom out to show all markers
             zoomToAllMarkers();
         });
 
         // Initial zoom to show all markers
         zoomToAllMarkers();
 
-        // Initialize location tracking after map is ready
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED) {
-            initializeLocationTracking();
+        // Check location services after map is ready
+        boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        if (hasFineLocation || hasCoarseLocation) {
+            checkLocationServices();
         }
     }
 
@@ -247,17 +460,20 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
     }
 
     private void showDirectionsOption(final Marker marker) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
+        boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        if (!hasFineLocation && !hasCoarseLocation) {
             Toast.makeText(this, "Location permission needed for directions", Toast.LENGTH_SHORT).show();
-            checkLocationPermission();
+            checkLocationPermissionAndServices();
             return;
         }
 
         Uri gmmIntentUri;
 
         if (userCurrentLocation != null) {
-            // Use actual user location as starting point if available
             Toast.makeText(this, "Getting directions to " + marker.getTitle(),
                     Toast.LENGTH_SHORT).show();
             gmmIntentUri = Uri.parse("google.navigation:q=" +
@@ -265,7 +481,6 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
                     marker.getPosition().longitude +
                     "&mode=d");
         } else {
-            // No user location, let Google Maps determine starting point
             Toast.makeText(this, "No current location detected. Using default starting point.",
                     Toast.LENGTH_SHORT).show();
             gmmIntentUri = Uri.parse("google.navigation:q=" +
@@ -281,7 +496,6 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
                 startActivity(mapIntent);
             } else {
                 Toast.makeText(this, "Google Maps app is not installed", Toast.LENGTH_SHORT).show();
-                // Fallback to browser if app not installed
                 Uri browserUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=" +
                         marker.getPosition().latitude + "," + marker.getPosition().longitude);
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW, browserUri);
@@ -295,37 +509,14 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
     @Override
     protected void onPause() {
         super.onPause();
-        // Remove location updates when activity is paused
         if (locationManager != null && locationListener != null) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                    == PackageManager.PERMISSION_GRANTED) {
-                locationManager.removeUpdates(locationListener);
-            }
-        }
-    }
+            boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // Resume location updates when activity is resumed
-        if (locationManager != null && locationListener != null) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                    == PackageManager.PERMISSION_GRANTED) {
-                try {
-                    locationManager.requestLocationUpdates(
-                            LocationManager.GPS_PROVIDER,
-                            5000,
-                            10,
-                            locationListener);
-                    locationManager.requestLocationUpdates(
-                            LocationManager.NETWORK_PROVIDER,
-                            5000,
-                            10,
-                            locationListener);
-                } catch (SecurityException e) {
-                    Toast.makeText(this, "Error resuming location updates: " + e.getMessage(),
-                            Toast.LENGTH_SHORT).show();
-                }
+            if (hasFineLocation || hasCoarseLocation) {
+                locationManager.removeUpdates(locationListener);
             }
         }
     }
@@ -334,12 +525,44 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback {
     protected void onDestroy() {
         super.onDestroy();
 
+        // Dismiss dialog if showing
+        if (locationServicesDialog != null && locationServicesDialog.isShowing()) {
+            locationServicesDialog.dismiss();
+        }
+
         // Clean up location listener
         if (locationManager != null && locationListener != null) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                    == PackageManager.PERMISSION_GRANTED) {
+            boolean hasFineLocation = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarseLocation = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+            if (hasFineLocation || hasCoarseLocation) {
                 locationManager.removeUpdates(locationListener);
             }
         }
+    }
+
+    // This is called when the class implements LocationListener directly
+    @Override
+    public void onLocationChanged(@NonNull Location location) {
+        Log.d("Maps", "Direct LocationListener - Location changed: " + location.getLatitude() + ", " + location.getLongitude());
+        userCurrentLocation = new LatLng(location.getLatitude(), location.getLongitude());
+        Toast.makeText(this, "Location updated: " + location.getLatitude() + ", " + location.getLongitude(), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onStatusChanged(String provider, int status, Bundle extras) {
+        // Required by LocationListener interface
+    }
+
+    @Override
+    public void onProviderEnabled(@NonNull String provider) {
+        // Required by LocationListener interface
+    }
+
+    @Override
+    public void onProviderDisabled(@NonNull String provider) {
+        // Required by LocationListener interface
     }
 }

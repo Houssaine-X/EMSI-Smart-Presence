@@ -1,6 +1,5 @@
 package com.example.emsismartpresence;
 
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -11,7 +10,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
@@ -22,6 +20,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.apache.poi.ss.usermodel.*;
@@ -33,6 +32,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.stream.Collectors;
@@ -142,7 +142,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
         showProgressDialog("Processing file...");
 
         try (InputStream inputStream = getContentResolver().openInputStream(uri)) {
-            Workbook workbook = WorkbookFactory.create(inputStream);
+            Workbook workbook = WorkbookFactory.create(Objects.requireNonNull(inputStream));
 
             // Re-initialize time slots to clear any data from a previously loaded file
             initTimeSlots();
@@ -175,7 +175,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
 
     private String getFileName(Uri uri) {
         String result = null;
-        if (uri.getScheme().equals("content")) {
+        if (Objects.requireNonNull(uri.getScheme()).equals("content")) {
             try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
                 if (cursor != null && cursor.moveToFirst()) {
                     int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
@@ -187,7 +187,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
         }
         if (result == null) {
             result = uri.getPath();
-            int cut = result.lastIndexOf('/');
+            int cut = Objects.requireNonNull(result).lastIndexOf('/');
             if (cut != -1) {
                 result = result.substring(cut + 1);
             }
@@ -631,7 +631,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
 
         if (validLines.isEmpty()) return null;
 
-        String subject = "";
+        String subject;
         String room = "";
         String startTime = ""; // Initialize
         String endTime = "";   // Initialize
@@ -675,7 +675,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
             startTime = matcher.group(1);
             endTime = matcher.group(2);
             // Optionally, remove the time part from the subject if you want a cleaner subject
-            subject = subject.replace(matcher.group(0), "").trim();
+            subject = subject.replace(Objects.requireNonNull(matcher.group(0)), "").trim();
             Log.d(TAG, "Extracted time from subject: " + startTime + " - " + endTime);
             Log.d(TAG, "Cleaned subject: " + subject);
         }
@@ -1300,6 +1300,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
             this.instructor = instructor != null ? instructor : "";
         }
 
+        @NonNull
         @Override
         public String toString() {
             return "ScheduleEntry{" +
@@ -1352,6 +1353,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
             this.name = name != null ? name : "";
         }
 
+        @NonNull
         @Override
         public String toString() {
             return "ScheduleGroup{" +

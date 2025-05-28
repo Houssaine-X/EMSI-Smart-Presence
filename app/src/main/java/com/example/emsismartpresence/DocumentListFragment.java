@@ -567,7 +567,7 @@ public class DocumentListFragment extends Fragment implements DocumentAdapter.On
     public void onDestroy() {
         super.onDestroy();
         isDownloadActive = false;
-        if (progressHandler != null && progressRunnable != null) {
+        if (progressRunnable != null) {
             progressHandler.removeCallbacks(progressRunnable);
         }
     }

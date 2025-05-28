@@ -77,7 +77,6 @@
                     android:id="@+id/tv_document_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_document_small"
                     android:drawablePadding="8dp"
                     android:drawableTint="@color/green_primary"
                     android:ellipsize="middle"
@@ -87,7 +86,8 @@
                     android:padding="16dp"
                     android:text="Document Name"
                     android:textColor="@color/green_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp"
+                    app:drawableStartCompat="@drawable/ic_document_small" />
 
             </androidx.cardview.widget.CardView>
 
