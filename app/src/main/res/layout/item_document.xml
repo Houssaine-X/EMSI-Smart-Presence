@@ -25,6 +25,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="TODO"
             android:src="@drawable/ic_document"
             tools:src="@drawable/ic_document" />
     </androidx.cardview.widget.CardView>
@@ -105,6 +106,7 @@
             <ImageView
                 android:layout_width="10dp"
                 android:layout_height="10dp"
+                android:contentDescription="TODO"
                 android:src="@drawable/ic_calendar" />
 
             <TextView
@@ -128,6 +130,7 @@
             <ImageView
                 android:layout_width="10dp"
                 android:layout_height="10dp"
+                android:contentDescription="TODO"
                 android:src="@drawable/ic_storage" />
 
             <TextView
@@ -153,6 +156,7 @@
                 android:id="@+id/iv_download_icon"
                 android:layout_width="10dp"
                 android:layout_height="10dp"
+                android:contentDescription="TODO"
                 android:src="@drawable/ic_download"
                 android:visibility="gone" />
 
@@ -228,6 +232,7 @@
         android:layout_marginStart="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
+        android:contentDescription="TODO"
         android:focusable="true"
         android:padding="4dp"
         android:src="@drawable/ic_more_vert" />

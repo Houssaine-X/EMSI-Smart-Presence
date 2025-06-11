@@ -27,14 +27,13 @@ public class Document implements Serializable {
     private String type;
     private String url;
     private String uploadedBy;
-    private Timestamp uploadDate;
+    private final Timestamp uploadDate;
     private String fileType;
     private long fileSize;
     private String description;
-    private boolean isPublic;
+    private final boolean isPublic;
     private int downloadCount;
     private Timestamp lastModified;
-    private String thumbnailUrl;
     private String originalFileName;
     private long downloadId; // Track the download ID at class level
     private String status = ""; // Add this field
@@ -80,7 +79,7 @@ public class Document implements Serializable {
         this.isPublic = builder.isPublic;
         this.downloadCount = builder.downloadCount;
         this.lastModified = builder.lastModified;
-        this.thumbnailUrl = builder.thumbnailUrl;
+        String thumbnailUrl = builder.thumbnailUrl;
         this.originalFileName = builder.originalFileName;
     }
 
@@ -236,8 +235,8 @@ public class Document implements Serializable {
         private String fileType;
         private long fileSize;
         private String description;
-        private boolean isPublic = false;
-        private int downloadCount = 0;
+        private final boolean isPublic = false;
+        private final int downloadCount = 0;
         private Timestamp lastModified;
         private String thumbnailUrl;
         private String originalFileName;

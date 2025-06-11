@@ -49,11 +49,9 @@ import android.app.ProgressDialog;
 
 public class WeeklyScheduleActivity extends AppCompatActivity {
     private static final String TAG = "WeeklyScheduleActivity";
-    private FirebaseStorage storage;
     private StorageReference storageRef;
     private FirebaseFirestore db;
     private ProgressDialog progressDialog;
-    private String currentFileName = "";
     private Spinner spinnerGroups;
     private LinearLayout scheduleContainer;
     private List<ScheduleGroup> scheduleGroups;
@@ -75,7 +73,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
         setContentView(R.layout.activity_weekly_schedule);
 
         // Initialize Firebase
-        storage = FirebaseStorage.getInstance();
+        FirebaseStorage storage = FirebaseStorage.getInstance();
         storageRef = storage.getReference();
         db = FirebaseFirestore.getInstance();
 
@@ -136,7 +134,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
 
     private void parseExcelFile(Uri uri) {
         // Get the actual file name
-        currentFileName = getFileName(uri);
+        String currentFileName = getFileName(uri);
 
         // Show progress dialog
         showProgressDialog("Processing file...");
@@ -396,7 +394,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
             Cell dayCell = row.getCell(0);
             String dayName = getCellValueAsString(dayCell);
 
-            if (dayName != null && isDayName(dayName)) {
+            if (isDayName(dayName)) {
                 parseRowForDay(row, dayName, timeSlotColumns, group);
             }
         }
@@ -419,7 +417,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
                 if (cellValue != null &&
                         (cellValue.toLowerCase().contains("jour") ||
                                 cellValue.toLowerCase().contains("day") ||
-                                cellValue.toLowerCase().equals("j"))) {
+                                cellValue.equalsIgnoreCase("j"))) {
                     Log.d(TAG, "Found header row at: " + i);
                     return row;
                 }
@@ -900,7 +898,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
         headerRow.setBackgroundColor(Color.parseColor("#059669")); // Ensure entire row is green
 
         // Day column header - make sure it gets the green background
-        TextView dayHeader = createModernHeaderCell("Jour");
+        TextView dayHeader = createModernHeaderCell();
         dayHeader.setBackgroundResource(R.drawable.schedule_header_background);
         TableRow.LayoutParams dayParams = new TableRow.LayoutParams(
                 columnWidths.get("DAY"), TableRow.LayoutParams.MATCH_PARENT); // Use MATCH_PARENT for height
@@ -921,9 +919,9 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
         return headerRow;
     }
 
-    private TextView createModernHeaderCell(String text) {
+    private TextView createModernHeaderCell() {
         TextView cell = new TextView(this);
-        cell.setText(text);
+        cell.setText("Jour");
         cell.setGravity(Gravity.CENTER);
         cell.setPadding(12, 16, 12, 16);
         cell.setTextColor(Color.WHITE);
@@ -1114,9 +1112,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
         cell.setBackgroundResource(R.drawable.schedule_day_background);
 
         // Add some elevation for modern look
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            cell.setElevation(2f);
-        }
+        cell.setElevation(2f);
 
         return cell;
     }
@@ -1316,7 +1312,7 @@ public class WeeklyScheduleActivity extends AppCompatActivity {
 
     public class ScheduleGroup {
         private String name;
-        private List<ScheduleEntry> entries;
+        private final List<ScheduleEntry> entries;
 
         public ScheduleGroup(String name) {
             this.name = name != null ? name : "";

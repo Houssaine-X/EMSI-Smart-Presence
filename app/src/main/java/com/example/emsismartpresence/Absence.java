@@ -12,7 +12,7 @@ public class Absence extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_attendance_marking);
+        setContentView(R.layout.activity_attendance);
 
     }
 }

@@ -27,9 +27,6 @@ public class DocumentPagerAdapter extends FragmentStateAdapter {
             case 1:
                 fragment = DocumentListFragment.newInstance(Document.TYPE_COURSE_MATERIAL);
                 break;
-            case 2:
-                fragment = DocumentListFragment.newInstance(Document.TYPE_OTHER);
-                break;
             default:
                 fragment = DocumentListFragment.newInstance(Document.TYPE_OTHER);
         }

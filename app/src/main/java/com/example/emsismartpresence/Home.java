@@ -82,7 +82,7 @@ public class Home extends AppCompatActivity {
                     i = new Intent(this, Rattrapage.class);
                     break;
                 case 4:
-                    i = new Intent(this, Absence.class);
+                    i = new Intent(this, AttendanceActivity.class);
                     break;
                 default:
                     return;

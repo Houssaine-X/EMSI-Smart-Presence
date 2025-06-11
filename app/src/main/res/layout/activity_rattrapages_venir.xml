@@ -96,7 +96,9 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
+            android:autofillHints=""
             android:hint="Rechercher un rattrapage..."
+            android:inputType=""
             android:textSize="14sp"
             android:textColorHint="#9CA3AF"
             android:background="@drawable/search_background"
@@ -141,6 +143,7 @@
             <ImageView
                 android:layout_width="80dp"
                 android:layout_height="80dp"
+                android:contentDescription="TODO"
                 android:src="@drawable/ic_schedule_empty"
                 android:alpha="0.5"
                 android:layout_marginBottom="16dp" />

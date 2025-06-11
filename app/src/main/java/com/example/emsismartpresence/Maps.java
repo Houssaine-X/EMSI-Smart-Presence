@@ -135,7 +135,7 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback, Locati
         TextView messageText = dialogView.findViewById(R.id.dialog_message);
         Button positiveButton = dialogView.findViewById(R.id.btn_positive);
         Button negativeButton = dialogView.findViewById(R.id.btn_negative);
-        ImageView iconView = dialogView.findViewById(R.id.dialog_icon);
+        dialogView.findViewById(R.id.dialog_icon);
 
         // Set content
         titleText.setText("Location Services Required");
@@ -407,13 +407,13 @@ public class Maps extends FragmentActivity implements OnMapReadyCallback, Locati
         LatLng emsiMarrakech = new LatLng(31.6300, -8.0089);
 
         // Add markers
-        Marker casablancaMarker = mMap.addMarker(new MarkerOptions()
+        mMap.addMarker(new MarkerOptions()
                 .position(emsiCasablanca)
                 .title("EMSI Casablanca"));
-        Marker rabatMarker = mMap.addMarker(new MarkerOptions()
+        mMap.addMarker(new MarkerOptions()
                 .position(emsiRabat)
                 .title("EMSI Rabat"));
-        Marker marrakechMarker = mMap.addMarker(new MarkerOptions()
+        mMap.addMarker(new MarkerOptions()
                 .position(emsiMarrakech)
                 .title("EMSI Marrakech"));
 

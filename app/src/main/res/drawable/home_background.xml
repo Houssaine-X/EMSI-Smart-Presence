@@ -1,25 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Base color -->
+    <!-- Base color with very light green tint -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
+            <solid android:color="#F0FDF4" />
         </shape>
     </item>
 
-    <!-- Top accent -->
+    <!-- Top accent - more visible green -->
     <item android:top="-400dp" android:right="-300dp">
+        <shape android:shape="oval">
+            <solid android:color="#15059669" />
+            <size android:width="500dp" android:height="500dp" />
+        </shape>
+    </item>
+
+    <!-- Additional top-left green accent -->
+    <item android:top="-350dp" android:left="-250dp">
+        <shape android:shape="oval">
+            <solid android:color="#10047857" />
+            <size android:width="400dp" android:height="400dp" />
+        </shape>
+    </item>
+
+    <!-- Middle right green accent -->
+    <item android:top="100dp" android:right="-200dp">
+        <shape android:shape="oval">
+            <solid android:color="#0A10B981" />
+            <size android:width="300dp" android:height="300dp" />
+        </shape>
+    </item>
+
+    <!-- Bottom accent - kept but made slightly green -->
+    <item android:bottom="-400dp" android:left="-300dp">
         <shape android:shape="oval">
             <solid android:color="#08059669" />
             <size android:width="500dp" android:height="500dp" />
         </shape>
     </item>
 
-    <!-- Bottom accent -->
-    <item android:bottom="-400dp" android:left="-300dp">
+    <!-- Additional bottom-right subtle green -->
+    <item android:bottom="-300dp" android:right="-200dp">
         <shape android:shape="oval">
-            <solid android:color="#086B7280" />
-            <size android:width="500dp" android:height="500dp" />
+            <solid android:color="#0610B981" />
+            <size android:width="350dp" android:height="350dp" />
         </shape>
     </item>
 </layer-list>

@@ -55,7 +55,7 @@ public class SignIn extends AppCompatActivity {
         }
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser != null) {
-            String uid = currentUser.getUid();
+            currentUser.getUid();
             // Now you have the UID
         }
 

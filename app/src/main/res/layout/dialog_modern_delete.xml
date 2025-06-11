@@ -38,6 +38,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_gravity="center"
+                    android:contentDescription="TODO"
                     android:src="@drawable/ic_delete"
                     app:tint="@color/delete_button" />
 
@@ -78,7 +79,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:drawablePadding="8dp"
-                    android:drawableTint="@color/green_primary"
                     android:ellipsize="middle"
                     android:fontFamily="@font/tenorite"
                     android:gravity="center_vertical"
@@ -87,7 +87,8 @@
                     android:text="Document Name"
                     android:textColor="@color/green_primary"
                     android:textSize="15sp"
-                    app:drawableStartCompat="@drawable/ic_document_small" />
+                    app:drawableStartCompat="@drawable/ic_document_small"
+                    app:drawableTint="@color/green_primary" />
 
             </androidx.cardview.widget.CardView>
 
@@ -104,6 +105,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:layout_marginEnd="8dp"
+                    android:contentDescription="TODO"
                     android:src="@drawable/ic_warning"
                     app:tint="@color/warning_color" />
 

@@ -61,7 +61,6 @@ public class DocumentListFragment extends Fragment implements DocumentAdapter.On
     private final Handler progressHandler = new Handler(Looper.getMainLooper());
     private Runnable progressRunnable;
     private boolean isDownloadActive = false;
-    private String currentDownloadDocumentId = null;
 
     public static DocumentListFragment newInstance(String documentType) {
         DocumentListFragment fragment = new DocumentListFragment();
@@ -368,7 +367,7 @@ public class DocumentListFragment extends Fragment implements DocumentAdapter.On
         if (downloadManager != null) {
             // Add this class-level field
             long currentDownloadId = downloadManager.enqueue(request);
-            currentDownloadDocumentId = document.getId();
+            String currentDownloadDocumentId = document.getId();
 
             // Start progress monitoring
             startProgressMonitoring(document.getId(), currentDownloadId);
