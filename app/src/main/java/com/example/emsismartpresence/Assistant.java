@@ -41,7 +41,7 @@ public class Assistant extends AppCompatActivity {
         // Initialize Gemini Flash (free tier)
         GenerativeModel generativeModel = new GenerativeModel(
                 "gemini-1.5-flash",
-                "AIzaSyDur9qEJLsktt86eTO4LyIxVeizPK-Z2n4"  // ← replace with your key
+                ""  // ← replace with your key
         );
         model = GenerativeModelFutures.from(generativeModel);
 
